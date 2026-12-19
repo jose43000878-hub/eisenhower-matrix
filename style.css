@@ -1,0 +1,1457 @@
+/* ==========================================
+   1. 顏色與基本變數（之後做淺色模式會用到）
+   ========================================== */
+:root {
+  --bg: #1c1c1e;
+  --panel: #242426;
+  --card: #2c2c2e;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f5f5f7;
+  --text-sub: #98989d;
+  --accent: #0a84ff;
+
+  /* 四個象限的低飽和度顏色 */
+  --q1: #6f8fb3; /* 藍 */
+  --q2: #b87a76; /* 紅 */
+  --q3: #8e8e93; /* 灰 */
+  --q4: #b5a468; /* 黃 */
+
+  --radius: 16px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --font-size: 16px;
+  --transition: 0.2s ease;
+}
+
+/* ==========================================
+   2. 全域設定
+   ========================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  min-height: 100vh;
+}
+
+/* ==========================================
+   3. 左右分欄
+   ========================================== */
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.matrix-area {
+  flex: 3;            /* 3 份 = 75% */
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 80px 24px;  /* 下方多留空間給齒輪 */
+  min-width: 0;
+}
+
+.side-panel {
+  flex: 1;            /* 1 份 = 25% */
+  background-color: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 24px 20px 110px 20px;  /* 下方多留空間給垃圾桶 */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 260px;
+  overflow-y: auto;
+}
+
+/* ==========================================
+   4. 頂部資訊列
+   ========================================== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20px;
+}
+
+.topbar h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.topbar-info {
+  color: var(--text-sub);
+  font-size: 0.9rem;
+}
+
+.divider {
+  margin: 0 6px;
+}
+
+/* ==========================================
+   5. 矩陣與四個象限
+   ========================================== */
+.matrix {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* 兩欄等寬 */
+  grid-template-rows: 1fr 1fr;     /* 兩列等高 */
+  gap: 16px;
+  min-height: 0;
+}
+
+.quadrant {
+  background-color: color-mix(in srgb, var(--q-color) 9%, var(--card));
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--q-color);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.quadrant:hover {
+  transform: translateY(-2px);
+}
+
+.quadrant-1 { --q-color: var(--q1); }
+.quadrant-2 { --q-color: var(--q2); }
+.quadrant-3 { --q-color: var(--q3); }
+.quadrant-4 { --q-color: var(--q4); }
+
+.quadrant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.quadrant-header h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--q-color);
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+
+.count {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* 放任務的區域 */
+.task-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.empty-text {
+  color: var(--text-sub);
+  font-size: 0.85rem;
+  opacity: 0.6;
+  text-align: center;
+  margin: auto;       /* 讓提示文字置中 */
+}
+
+/* ==========================================
+   6. 右側面板
+   ========================================== */
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-form label {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  margin-top: 4px;
+}
+
+.add-form input {
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;     /* 讓日期、時間選擇器也是深色 */
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.add-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+.primary-btn {
+  margin-top: 10px;
+  background-color: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--transition), transform var(--transition);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.15);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.inbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.inbox {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 120px;
+}
+
+/* ==========================================
+   7. 左下角齒輪、右下角垃圾桶
+   ========================================== */
+.settings-btn {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--text);
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), background-color var(--transition);
+}
+
+.settings-btn:hover {
+  background-color: #3a3a3c;
+  transform: rotate(45deg);
+}
+
+.trash-zone {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 140px;
+  height: 80px;
+  border-radius: var(--radius);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background-color: var(--card);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.trash-zone:hover {
+  transform: scale(1.04);
+  border-color: var(--accent);
+}
+
+.trash-icon {
+  font-size: 1.6rem;
+}
+
+.trash-text {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+/* ==========================================
+   8. 平板與手機：改成上下排列
+   ========================================== */
+@media (max-width: 800px) {
+  .app {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .matrix {
+    min-height: 600px;
+  }
+
+  .matrix-area {
+    padding-bottom: 24px;
+  }
+
+  .side-panel {
+    min-width: 0;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding-bottom: 120px;
+  }
+}
+/* ==========================================
+   9. 任務便條紙（Phase 3 新增）
+   ========================================== */
+.task-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform var(--transition), background-color var(--transition);
+}
+
+.task-card:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
+}
+
+.task-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-info {
+  min-width: 0;
+}
+
+.task-title {
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.task-meta {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+
+/* 已完成：文字變淡、加刪除線 */
+.task-card.is-done .task-title {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.task-card.is-done .task-meta {
+  opacity: 0.5;
+}
+
+/* 修改、刪除小按鈕 */
+.task-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-sub);
+  font-size: 1rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.icon-btn.danger:hover {
+  color: #ff7b72;
+}
+
+/* 有支援滑鼠 hover 的裝置：平常隱藏按鈕，滑過去才出現 */
+@media (hover: hover) {
+  .task-actions {
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .task-card:hover .task-actions,
+  .task-card:focus-within .task-actions {
+    opacity: 1;
+  }
+}
+
+/* 修改狀態 */
+.task-card.editing {
+  display: block;
+}
+
+.task-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-edit input {
+  width: 100%;
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.task-edit input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+.edit-row {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.small-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter var(--transition);
+}
+
+.small-btn:hover {
+  filter: brightness(1.25);
+}
+
+.small-btn.primary {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+/* 輸入錯誤時：紅框 + 左右抖動 */
+.input-error {
+  border-color: #ff6b6b !important;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.25) !important;
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}
+/* ==========================================
+   10. 拖曳效果（Phase 4 新增）
+   ========================================== */
+
+/* 便條紙：滑鼠變成「抓取」的手 */
+.task-card[draggable="true"] {
+  cursor: grab;
+}
+
+.task-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+/* 正在被拖的那張：變半透明、稍微縮小 */
+.task-card.dragging {
+  opacity: 0.4;
+  transform: scale(0.97);
+}
+
+/* 放下後的彈出動畫 */
+.task-card.just-dropped {
+  animation: pop-in 0.3s ease;
+}
+
+@keyframes pop-in {
+  0%   { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+/* 讓顏色變化也能平滑過渡 */
+.quadrant {
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              background-color var(--transition),
+              border-color var(--transition);
+}
+
+.inbox {
+  transition: background-color var(--transition),
+              border-color var(--transition);
+}
+
+.trash-zone {
+  transition: transform var(--transition),
+              border-color var(--transition),
+              background-color var(--transition);
+}
+
+/* 目標區域高亮：象限 */
+.quadrant.drag-over {
+  border-color: var(--q-color);
+  background-color: color-mix(in srgb, var(--q-color) 22%, var(--card));
+  box-shadow: 0 0 0 2px var(--q-color), var(--shadow);
+}
+
+/* 目標區域高亮：待分類區 */
+.inbox.drag-over {
+  border-style: solid;
+  border-color: var(--accent);
+  background-color: rgba(10, 132, 255, 0.1);
+}
+
+/* 目標區域高亮：垃圾桶 */
+.trash-zone.drag-over {
+  transform: scale(1.1);
+  border-style: solid;
+  border-color: #6fbf8a;
+  background-color: rgba(111, 191, 138, 0.15);
+}
+
+/* 完成動畫：垃圾桶跳一下 */
+.trash-zone.trash-success {
+  border-style: solid;
+  border-color: #6fbf8a;
+  animation: trash-bounce 0.5s ease;
+}
+
+.trash-zone.trash-success .trash-icon {
+  color: #6fbf8a;
+}
+
+@keyframes trash-bounce {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* 垃圾桶右上角的已完成數量 */
+.trash-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: none;            /* 數字是 0 時先隱藏 */
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.trash-badge.show {
+  display: flex;
+}
+/* ==========================================
+   11. 設定視窗（Phase 5 新增）
+   ========================================== */
+:root {
+  --seg-active: #636366;   /* 分段按鈕「被選中」的底色 */
+}
+
+/* 暗色背景遮罩 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;      /* 平常隱藏 */
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.modal-overlay.confirm {
+  z-index: 200;            /* 確認視窗要蓋在設定視窗上面 */
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;     /* 加上 open 才顯示 */
+}
+
+/* 視窗本體 */
+.modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  padding: 20px 22px;
+  transform: scale(0.95) translateY(10px);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay.open .modal {
+  transform: none;         /* 打開時從稍小的狀態「彈」到正常大小 */
+}
+
+.modal-small {
+  max-width: 360px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.modal h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* 設定的每個區塊 */
+.setting-group {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.setting-group:first-of-type {
+  border-top: none;
+}
+
+.setting-group h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.group-header h3 {
+  margin-bottom: 0;
+}
+
+/* 分段按鈕（像 iOS 的選擇器） */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background-color: rgba(120, 120, 128, 0.24);
+  border-radius: 10px;
+}
+
+.segmented button {
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color var(--transition), box-shadow var(--transition);
+}
+
+.segmented button.active {
+  background-color: var(--seg-active);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  font-weight: 600;
+}
+
+/* 已完成任務清單 */
+.completed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.completed-list .empty-text {
+  padding: 14px 0;
+  margin: 0;
+}
+
+.completed-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.completed-info {
+  min-width: 0;
+}
+
+/* 統計資訊 */
+.info-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+}
+
+.info-list li span:last-child {
+  color: var(--text-sub);
+}
+
+/* 危險按鈕（清空） */
+.small-btn.danger {
+  background-color: rgba(255, 123, 114, 0.15);
+  color: #ff7b72;
+}
+
+.small-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.small-btn:disabled:hover {
+  filter: none;
+}
+
+/* 確認視窗 */
+.confirm-text {
+  color: var(--text-sub);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 8px 0 18px;
+}
+
+.confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ==========================================
+   12. 淺色主題（Phase 5 新增）
+   只要 <html> 有 data-theme="light"，就套用這裡
+   ========================================== */
+
+/* 先換「顏色代號表」，大部分地方就會自動變色 */
+:root[data-theme="light"] {
+  --bg: #f2f2f7;
+  --panel: #fafafa;
+  --card: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --text: #1c1c1e;
+  --text-sub: #6e6e73;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  --seg-active: #ffffff;
+
+  /* 淺色背景上，象限顏色要深一點才看得清楚 */
+  --q1: #4f78a3;
+  --q2: #a85a55;
+  --q3: #6e6e73;
+  --q4: #9a8330;
+}
+
+/* 之前直接寫死「白色透明」的地方，要另外調整 */
+[data-theme="light"] .count {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="light"] .inbox {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="light"] .settings-btn:hover {
+  background-color: #e5e5ea;
+}
+
+[data-theme="light"] .task-card {
+  background-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .task-card:hover {
+  background-color: #ffffff;
+}
+
+[data-theme="light"] .icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .add-form input,
+[data-theme="light"] .task-edit input {
+  color-scheme: light;     /* 日期、時間選擇器也變淺色 */
+}
+
+[data-theme="light"] .small-btn:not(.primary):not(.danger) {
+  background-color: rgba(0, 0, 0, 0.07);
+}
+
+[data-theme="light"] .small-btn.danger {
+  background-color: rgba(214, 69, 65, 0.1);
+  color: #d64541;
+}
+
+[data-theme="light"] .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"] .modal {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================
+   13. 儲存狀態（Phase 6 新增）
+   ========================================== */
+#save-status.save-error {
+  color: #ff7b72;     /* 儲存失敗時顯示紅字 */
+}
+/* ==========================================
+   14. 左側專案欄（Phase 8A 新增）
+   ========================================== */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 24px 12px 90px;      /* 下方留空間給左下角的齒輪 */
+  overflow-y: auto;
+}
+
+.sidebar-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: 0.05em;
+  padding: 0 10px 10px;
+}
+
+.sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.nav-item:hover {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.nav-item.active {
+  background-color: rgba(10, 132, 255, 0.22);
+}
+
+.nav-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;     /* 名稱太長時顯示 ... */
+  white-space: nowrap;
+}
+
+.nav-count {
+  color: var(--text-sub);
+  font-size: 0.8rem;
+}
+
+.nav-all {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* 每個群組之間用分隔線隔開 */
+.nav-group {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-group-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.nav-project {
+  padding-left: 18px;
+}
+
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* 平板、手機：側欄移到最上面 */
+@media (max-width: 800px) {
+  .sidebar {
+    width: auto;
+    max-height: 260px;
+    padding-bottom: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+/* ==========================================
+   15. 群組與專案管理（Phase 8B 新增）
+   ========================================== */
+.is-hidden {
+  display: none !important;
+}
+
+/* 側欄下方的新增按鈕 */
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-add {
+  background: none;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.sidebar-add:hover {
+  background-color: rgba(10, 132, 255, 0.12);
+}
+
+/* 側欄每一列：選取按鈕 + ✎ 按鈕 並排 */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-row .nav-item {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.nav-edit {
+  display: none;               /* 平常隱藏，滑鼠移上去才出現 */
+  flex-shrink: 0;
+}
+
+.nav-row:hover .nav-edit,
+.nav-row:focus-within .nav-edit {
+  display: inline-flex;
+}
+
+/* 沒有滑鼠的裝置（手機、平板）：一直顯示 */
+@media (hover: none) {
+  .nav-edit {
+    display: inline-flex;
+  }
+}
+
+/* 編輯視窗的表單 */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.form-field label {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.form-field input,
+.form-field select {
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+[data-theme="light"] .form-field input,
+[data-theme="light"] .form-field select {
+  color-scheme: light;
+}
+
+/* 顏色選擇器 */
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--transition);
+}
+
+.color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.color-swatch.selected {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* 視窗底部按鈕列 */
+.entity-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.entity-buttons .spacer {
+  flex: 1;
+}
+/* ==========================================
+   16. 專案選單與分組（Phase 8C 新增）
+   ========================================== */
+
+/* 新增任務表單裡的下拉選單（和輸入框同樣式） */
+.add-form select {
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.add-form select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+[data-theme="light"] .add-form select {
+  color-scheme: light;
+}
+
+/* 象限裡「每個專案」的區塊 */
+.project-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 專案與專案之間：分隔線 */
+.project-section + .project-section {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.project-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.project-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* ==========================================
+   17. 圓形勾選框（Phase 9 新增）
+   顏色來自便條紙上的 --check-color（專案顏色）
+   ========================================== */
+.task-check {
+  -webkit-appearance: none;
+  appearance: none;               /* 先拿掉瀏覽器預設的方形外觀 */
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 2px solid var(--check-color, var(--text-sub));
+  border-radius: 50%;             /* 圓形 */
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+/* 滑鼠移上去：淡淡的顏色預覽 */
+.task-check:hover {
+  background-color: color-mix(in srgb, var(--check-color, var(--text-sub)) 22%, transparent);
+}
+
+/* 勾選後：整個圓填滿專案顏色 */
+.task-check:checked {
+  background-color: var(--check-color, var(--text-sub));
+}
+
+/* 白色勾勾 */
+.task-check:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -55%) rotate(45deg);
+}
+
+.task-check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 剛勾選的那一瞬間：彈跳一下 */
+.task-card.just-checked .task-check {
+  animation: check-pop 0.3s ease;
+}
+
+@keyframes check-pop {
+  0%   { transform: scale(0.8); }
+  60%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+/* ==========================================
+   18. 分支任務（Phase 10 新增）
+   ========================================== */
+
+/* 主任務 + 它的分支，包成一組 */
+.task-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 分支任務：縮進去，左邊一條細線 */
+.subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-left: 22px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+
+.subtask-list .task-card {
+  padding: 8px 10px;
+}
+
+.subtask-list .task-title {
+  font-size: 0.88rem;
+}
+
+/* 設定視窗「已完成清單」裡，分支任務的小字 */
+.completed-sub {
+  margin-top: 2px;
+}
+/* ==========================================
+   19. 完成統計（Phase 11 新增）
+   ========================================== */
+.stats-groupby {
+  margin-top: 8px;
+}
+
+.stats-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.stats-chart {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+}
+
+.pie {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pie circle {
+  transition: opacity var(--transition);
+}
+
+.pie circle:hover {
+  opacity: 0.85;
+}
+
+.stats-legend {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-total {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+}
+
+.stats-total strong {
+  color: var(--text);
+  font-size: 1.2rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-value {
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.stats-empty {
+  width: 100%;
+  padding: 20px 0;
+  margin: 0;
+}
+/* ==========================================
+   20. 響應式與小優化（Phase 12 新增）
+   ========================================== */
+
+/* 矩陣底部不需要再為齒輪留那麼多空間 */
+.matrix-area {
+  padding-bottom: 24px;
+}
+
+/* 垃圾桶可以點 */
+.trash-zone {
+  cursor: pointer;
+}
+
+.trash-zone:focus-visible,
+.sidebar-add:focus-visible,
+.nav-item:focus-visible,
+.small-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 小筆電、平板橫放：側欄和右側面板縮窄一點 */
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 200px;
+  }
+
+  .side-panel {
+    min-width: 240px;
+  }
+}
+
+/* 平板直放、手機：整個改成上下排列（原本就有，這裡補上其他細節） */
+@media (max-width: 800px) {
+  .settings-btn {
+    left: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 垃圾桶縮成小圓角方塊，只留圖示 */
+  .trash-zone {
+    right: 16px;
+    bottom: 16px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .trash-text {
+    display: none;
+  }
+
+  /* 輸入框字體至少 16px，iPhone/iPad 才不會在你點輸入框時自動放大畫面 */
+  .add-form input,
+  .add-form select,
+  .form-field input,
+  .form-field select,
+  .task-edit input {
+    font-size: 16px;
+  }
+}
+
+/* 手機：四個象限改成一欄，一個接一個 */
+@media (max-width: 600px) {
+  .matrix-area {
+    padding: 16px 14px 20px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .matrix {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .quadrant {
+    min-height: 220px;
+    max-height: 420px;      /* 任務太多時，在象限裡面捲動 */
+  }
+
+  .side-panel {
+    padding: 16px 14px 100px;
+  }
+
+  .modal {
+    padding: 16px;
+  }
+
+  .stats-chart {
+    width: 120px;
+    height: 120px;
+  }
+}

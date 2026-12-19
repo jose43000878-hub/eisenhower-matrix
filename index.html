@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eisenhower Matrix</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+      <div class="app">
+
+    <!-- ========== 最左側：專案側欄 ========== -->
+    <nav class="sidebar" aria-label="專案列表">
+      <div class="sidebar-title">專案</div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+            <div class="sidebar-actions">
+        <button type="button" class="sidebar-add" id="add-group-btn">＋ 新增群組</button>
+        <button type="button" class="sidebar-add" id="add-project-btn">＋ 新增專案</button>
+      </div>
+    </nav>
+
+    <!-- ========== 左側：矩陣區（約 75%） ========== -->
+    <!-- ========== 左側：矩陣區（約 75%） ========== -->
+    <main class="matrix-area">
+
+      <header class="topbar">
+        <h1 id="page-title">艾森豪矩陣</h1>
+        <div class="topbar-info">
+          <span id="current-date">2026 年 12 月 18 日 星期五</span>
+          <span class="divider">·</span>
+          <span id="total-count">任務 0</span>
+        </div>
+      </header>
+
+      <section class="matrix">
+
+        <!-- 第一象限：重要・不緊急 -->
+        <article class="quadrant quadrant-1" data-quadrant="1">
+          <div class="quadrant-header">
+            <div>
+              <h2>重要・不緊急</h2>
+              <p class="hint">安排計畫</p>
+            </div>
+            <span class="count">0</span>
+          </div>
+          <div class="task-list">
+            <p class="empty-text">把任務拖曳到這裡</p>
+          </div>
+        </article>
+
+        <!-- 第二象限：重要・緊急 -->
+        <article class="quadrant quadrant-2" data-quadrant="2">
+          <div class="quadrant-header">
+            <div>
+              <h2>重要・緊急</h2>
+              <p class="hint">立即處理</p>
+            </div>
+            <span class="count">0</span>
+          </div>
+          <div class="task-list">
+            <p class="empty-text">把任務拖曳到這裡</p>
+          </div>
+        </article>
+
+        <!-- 第三象限：不重要・不緊急 -->
+        <article class="quadrant quadrant-3" data-quadrant="3">
+          <div class="quadrant-header">
+            <div>
+              <h2>不重要・不緊急</h2>
+              <p class="hint">考慮刪除</p>
+            </div>
+            <span class="count">0</span>
+          </div>
+          <div class="task-list">
+            <p class="empty-text">把任務拖曳到這裡</p>
+          </div>
+        </article>
+
+        <!-- 第四象限：不重要・緊急 -->
+        <article class="quadrant quadrant-4" data-quadrant="4">
+          <div class="quadrant-header">
+            <div>
+              <h2>不重要・緊急</h2>
+              <p class="hint">考慮委派</p>
+            </div>
+            <span class="count">0</span>
+          </div>
+          <div class="task-list">
+            <p class="empty-text">把任務拖曳到這裡</p>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- ========== 右側：任務面板（約 25%） ========== -->
+    <aside class="side-panel">
+
+      <h2 class="panel-title">新增任務</h2>
+
+      <div class="add-form">
+        <label for="task-date">日期</label>
+        <input type="date" id="task-date">
+
+        <label for="task-time">時間</label>
+        <input type="time" id="task-time">
+        <label for="task-project">專案</label>
+        <select id="task-project"></select>
+        <label for="task-name">任務名稱</label>
+        <input type="text" id="task-name" placeholder="今天要做什麼？" maxlength="100">
+
+        <button type="button" id="add-btn" class="primary-btn">新增任務</button>
+      </div>
+
+      <div class="inbox-header">
+        <h2 class="panel-title">待分類</h2>
+        <span class="count" id="inbox-count">0</span>
+      </div>
+
+      <div class="inbox task-list" data-quadrant="inbox">
+        <p class="empty-text">新增的任務會先出現在這裡</p>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- 左下角：設定按鈕 -->
+  <button type="button" class="settings-btn" id="settings-btn" aria-label="設定">⚙</button>
+
+  <!-- 右下角：垃圾桶（完成任務） -->
+     <div class="trash-zone" id="trash-zone" role="button" tabindex="0"
+       title="查看已完成任務" aria-label="完成任務回收區">
+    <span class="trash-badge" id="trash-badge">0</span>
+    <span class="trash-icon">🗑</span>
+    <span class="trash-text">拖曳到此完成</span>
+  </div>
+  <!-- ========== 設定視窗 ========== -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+
+      <div class="modal-header">
+        <h2 id="settings-title">設定</h2>
+        <button type="button" class="icon-btn" id="settings-close" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <section class="setting-group">
+          <h3>字體大小</h3>
+          <div class="segmented" id="font-options">
+            <button type="button" data-font="small">小</button>
+            <button type="button" data-font="medium" class="active">中</button>
+            <button type="button" data-font="large">大</button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3>介面主題</h3>
+          <div class="segmented" id="theme-options">
+            <button type="button" data-set-theme="dark" class="active">Dark Mode</button>
+            <button type="button" data-set-theme="light">Light Mode</button>
+          </div>
+        </section>
+        <section class="setting-group">
+          <h3>完成統計</h3>
+          <div class="segmented" id="stats-period">
+            <button type="button" data-period="month" class="active">本月</button>
+            <button type="button" data-period="year">今年</button>
+          </div>
+          <div class="segmented stats-groupby" id="stats-groupby">
+            <button type="button" data-groupby="project" class="active">依專案</button>
+            <button type="button" data-groupby="group">依群組</button>
+          </div>
+          <div class="stats-body" id="stats-body"></div>
+        </section>
+        <section class="setting-group" id="trash-section">
+          <div class="group-header">
+            <h3>垃圾桶管理</h3>
+            <button type="button" class="small-btn danger" id="empty-trash-btn">清空垃圾桶</button>
+          </div>
+          <div class="completed-list" id="completed-list"></div>
+        </section>
+
+                <section class="setting-group">
+          <h3>其他</h3>
+          <ul class="info-list">
+            <li><span>目前任務總數</span><span id="stat-total">0</span></li>
+            <li><span>已完成任務總數</span><span id="stat-completed">0</span></li>
+            <li><span>自動儲存</span><span id="save-status">已開啟</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 清空垃圾桶的二次確認視窗 ========== -->
+  <div class="modal-overlay confirm" id="confirm-modal">
+    <div class="modal modal-small" role="alertdialog" aria-modal="true">
+            <h2 id="confirm-title">確定要清空垃圾桶嗎？</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="confirm-buttons">
+        <button type="button" class="small-btn" id="confirm-cancel">取消</button>
+        <button type="button" class="small-btn danger" id="confirm-ok">確定清空</button>
+      </div>
+    </div>
+  </div>
+    <!-- ========== 群組／專案 編輯視窗 ========== -->
+  <div class="modal-overlay" id="entity-modal">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="entity-title">
+      <h2 id="entity-title">新增專案</h2>
+
+      <div class="form-field">
+        <label for="entity-name">名稱</label>
+        <input type="text" id="entity-name" maxlength="30">
+      </div>
+
+      <div class="form-field" id="entity-group-field">
+        <label for="entity-group">所屬群組</label>
+        <select id="entity-group"></select>
+      </div>
+
+      <div class="form-field" id="entity-color-field">
+        <label>顏色</label>
+        <div class="color-picker" id="entity-colors"></div>
+      </div>
+
+      <div class="entity-buttons">
+        <button type="button" class="small-btn danger" id="entity-delete">刪除</button>
+        <span class="spacer"></span>
+        <button type="button" class="small-btn" id="entity-cancel">取消</button>
+        <button type="button" class="small-btn primary" id="entity-save">儲存</button>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
