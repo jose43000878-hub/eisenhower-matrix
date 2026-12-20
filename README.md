@@ -3,7 +3,7 @@
 
 用原生 HTML、CSS、JavaScript 製作的任務管理工具。以艾森豪矩陣將任務分成「重要／緊急」四個象限，介面參考 Apple macOS 與「提醒事項」的設計風格。
 
-🔗 **線上體驗**：https://你的帳號.github.io/eisenhower-matrix/
+🔗 **線上體驗**：https://github.com/jose43000878-hub/eisenhower-matrix
 
 ![screenshot](screenshot.png)
 
